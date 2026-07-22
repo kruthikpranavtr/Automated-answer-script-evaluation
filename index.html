@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Answer Script Evaluation</title>
+  <style>:root {
+  color-scheme: light;
+  --bg: #f2f6ff;
+  --surface: #ffffff;
+  --surface-2: #eef2ff;
+  --text: #0f1f47;
+  --muted: #5f6d88;
+  --success: #16a34a;
+  --border: rgba(15, 31, 71, 0.08);
+  --shadow: 0 20px 70px rgba(15, 31, 71, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: radial-gradient(circle at top, rgba(59, 130, 246, 0.12), transparent 35%), var(--bg);
+  color: var(--text);
+}
+
+#splashScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: block;
+  background-image: url('/static/logo.jpeg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transition: opacity 0.4s ease;
+}
+
+#splashScreen.hidden {
+  opacity: 0;
+}
+
+.splash-logo {
+  display: none;
+}
+
+.message{
+  margin: 0 auto 18px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  max-width: 720px;
+  text-align: center;
+}
+.message.success{ background:#d1fae5; color:#065f46; }
+.message.error{ background:#fee2e2; color:#991b1b; }
+.hidden{ display:none; }
+
+.page-shell {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #e0f2fe;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: #0f172a;
+}
+
+.brand-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.brand-subtitle {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid rgba(15, 31, 71, 0.08);
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #c7d2fe;
+  color: #1e3a8a;
+  font-weight: 700;
+}
+
+.account-name {
+  font-weight: 700;
+}
+
+.account-role {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.logout-button {
+  margin-left: 18px;
+  border: 1px solid rgba(15, 31, 71, 0.12);
+  background: #fff;
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.logout-button:hover {
+  background: #f2f6ff;
+}
+
+.hero-card {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  align-items: center;
+  gap: 28px;
+  background: var(--surface);
+  border: 1px solid rgba(15, 31, 71, 0.08);
+  border-radius: 28px;
+  padding: 36px;
+  margin-bottom: 28px;
+}
+
+.hero-card h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 3vw, 3.2rem);
+}
+
+.hero-small {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.hero-copy {
+  margin: 18px 0 0;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.75;
+}
+
+.hero-graphic {
+  min-height: 240px;
+  background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 100%);
+  border-radius: 28px;
+  position: relative;
+}
+
+.hero-graphic::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  background-image: radial-gradient(circle at top left, rgba(59, 130, 246, 0.32), transparent 22%), radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.15), transparent 18%);
+}
+
+.upload-section {
+  background: var(--surface);
+  border: 1px solid rgba(15, 31, 71, 0.08);
+  border-radius: 28px;
+  padding: 32px;
+  margin-bottom: 28px;
+}
+
+.upload-section h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.section-note {
+  margin: 10px 0 28px;
+  color: var(--muted);
+}
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.upload-card {
+  background: #f8fbff;
+  border: 1px dashed rgba(59, 130, 246, 0.25);
+  border-radius: 22px;
+  padding: 24px;
+}
+
+.upload-card-header {
+  margin-bottom: 18px;
+}
+
+.upload-step {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.upload-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.dropbox {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  border: 1px dashed rgba(15, 31, 71, 0.15);
+  border-radius: 18px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dropbox:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+  background: #f6fbff;
+}
+
+.dropbox-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 1.5rem;
+}
+
+.dropbox strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.upload-hint {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 24px;
+}
+
+.action-panel {
+  display: flex;
+}
+
+.action-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: linear-gradient(180deg, #2563eb 0%, #3b82f6 100%);
+  color: #fff;
+  border-radius: 28px;
+  padding: 28px;
+  width: 100%;
+}
+
+.action-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 1.9rem;
+}
+
+.action-card h3 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+}
+
+.action-card p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.6;
+}
+
+.action-button {
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.table-panel {
+  background: var(--surface);
+  border: 1px solid rgba(15, 31, 71, 0.08);
+  border-radius: 28px;
+  padding: 28px;
+}
+
+.panel-heading {
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 14px 12px;
+  white-space: nowrap;
+}
+
+thead th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+tbody tr {
+  border-top: 1px solid rgba(15, 31, 71, 0.06);
+}
+
+tbody td {
+  color: #14274a;
+  font-size: 0.96rem;
+}
+
+.marks {
+  color: #0f766e;
+  font-weight: 700;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+}
+
+.status.success {
+  background: #ecfdf5;
+  color: #166534;
+}
+
+.view-button {
+  border: 1px solid rgba(59, 130, 246, 0.16);
+  background: transparent;
+  color: #2563eb;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.view-all-link {
+  display: inline-block;
+  margin-top: 20px;
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.answer-sheet {
+  margin-top: 24px;
+  padding: 22px;
+  border-radius: 22px;
+  background: #f8fbff;
+  border: 1px solid rgba(37, 99, 235, 0.14);
+}
+
+.answer-sheet-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.answer-sheet-header p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.answer-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.sheet-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.sheet-value {
+  margin: 0;
+  font-weight: 600;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .hero-card, .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .upload-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-shell {
+    padding: 18px;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+<body>
+  
+  <div id="notice" class="message hidden" style="position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:10000;max-width:90%;"></div>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">✓</div>
+        <div>
+          <div class="brand-title">Answer Script</div>
+          <div class="brand-subtitle">Evaluation</div>
+        </div>
+      </div>
+      <div class="account-card">
+        <div class="avatar" id="profileAvatar">A</div>
+        <div>
+          <div class="account-name" id="accountName">Hello,</div>
+          <div class="account-role">Staff</div>
+        </div>
+        <button id="logoutButton" class="logout-button" type="button">Logout</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-card">
+        <div>
+          <p class="hero-small">Welcome back,</p>
+          <h1>Welcome back!</h1>
+          <p class="hero-copy">You can upload the required documents to start the evaluation process.</p>
+        </div>
+        <div class="hero-graphic"></div>
+      </section>
+
+      <section class="upload-section">
+        <h2>Upload Documents</h2>
+        <p class="section-note">Please upload all the required documents to proceed.</p>
+
+        <div class="upload-grid">
+          <article class="upload-card">
+            <div class="upload-card-header">
+              <span class="upload-step">1. Answer Key</span>
+              <span class="upload-label">Upload the answer key document</span>
+            </div>
+            <label class="dropbox" for="answerKeyInput">
+              <div class="dropbox-icon">⬆</div>
+              <div>
+                <strong>Click to upload</strong>
+                <span>or drag and drop</span>
+              </div>
+            </label>
+            <input id="answerKeyInput" type="file" accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" hidden />
+            <p class="upload-hint">PDF / DOCX / JPG (Max 10MB)</p>
+          </article>
+
+          <article class="upload-card">
+            <div class="upload-card-header">
+              <span class="upload-step">2. Question Paper</span>
+              <span class="upload-label">Upload the question paper document</span>
+            </div>
+            <label class="dropbox" for="questionPaperInput">
+              <div class="dropbox-icon">⬆</div>
+              <div>
+                <strong>Click to upload</strong>
+                <span>or drag and drop</span>
+              </div>
+            </label>
+            <input id="questionPaperInput" type="file" accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" hidden />
+            <p class="upload-hint">PDF / DOCX / JPG (Max 10MB)</p>
+          </article>
+
+          <article class="upload-card">
+            <div class="upload-card-header">
+              <span class="upload-step">3. Answer Papers (Students)</span>
+              <span class="upload-label">Upload student answer papers (ZIP/PDF)</span>
+            </div>
+            <label class="dropbox" for="studentPapersInput">
+              <div class="dropbox-icon">⬆</div>
+              <div>
+                <strong>Click to upload</strong>
+                <span>or drag and drop</span>
+              </div>
+            </label>
+            <input id="studentPapersInput" type="file" accept="application/zip,application/pdf" hidden />
+            <p class="upload-hint">ZIP / PDF (Max 50MB)</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <aside class="action-panel">
+          <div class="action-card">
+            <div class="action-icon">📋</div>
+            <div>
+              <h3>Evaluate</h3>
+              <p>Review and evaluate uploaded answer scripts.</p>
+            </div>
+            <button id="evaluateButton" class="action-button" type="button">›</button>
+          </div>
+        </aside>
+
+        <section class="table-panel">
+          <div class="panel-heading">Evaluated Files</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>S.No.</th>
+                  <th>Student Name</th>
+                  <th>Class</th>
+                  <th>Subject</th>
+                  <th>Marks</th>
+                  <th>Status</th>
+                  <th>Evaluated Answer paper</th>
+                </tr>
+              </thead>
+              <tbody id="evaluatedFilesBody"></tbody>
+            </table>
+          </div>
+          <div id="answerSheetDisplay" class="answer-sheet hidden">
+            <div class="answer-sheet-header">
+              <h3>Answer Sheet</h3>
+              <p>Details of the evaluated documents are shown below.</p>
+            </div>
+            <div class="answer-sheet-grid">
+              <div>
+                <span class="sheet-label">Answer Key</span>
+                <p id="answerKeyName" class="sheet-value">No file selected</p>
+              </div>
+              <div>
+                <span class="sheet-label">Question Paper</span>
+                <p id="questionPaperName" class="sheet-value">No file selected</p>
+              </div>
+              <div>
+                <span class="sheet-label">Student Papers</span>
+                <p id="studentPapersName" class="sheet-value">No file selected</p>
+              </div>
+            </div>
+          </div>
+          <a href="#" class="view-all-link">View All Evaluated Files ›</a>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>const fileInputs = [
+  { id: 'answerKeyInput', label: 'Answer Key' },
+  { id: 'questionPaperInput', label: 'Question Paper' },
+  { id: 'studentPapersInput', label: 'Student Answer Papers' },
+];
+
+const evaluatedFilesBody = document.getElementById('evaluatedFilesBody');
+const answerSheetDisplay = document.getElementById('answerSheetDisplay');
+const answerKeyName = document.getElementById('answerKeyName');
+const questionPaperName = document.getElementById('questionPaperName');
+const studentPapersName = document.getElementById('studentPapersName');
+const evaluateButton = document.getElementById('evaluateButton');
+
+fileInputs.forEach(({ id }) => {
+  const input = document.getElementById(id);
+  const labelElement = document.querySelector(`label[for='${id}']`);
+
+  if (!input || !labelElement) return;
+
+  labelElement.addEventListener('click', (event) => {
+    event.preventDefault();
+    input.click();
+  });
+
+  input.addEventListener('change', () => {
+    if (input.files && input.files.length > 0) {
+      const fileName = input.files[0].name;
+      labelElement.querySelector('strong').textContent = fileName;
+    }
+  });
+
+  ['dragenter', 'dragover'].forEach((eventName) => {
+    labelElement.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      labelElement.classList.add('drag-over');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach((eventName) => {
+    labelElement.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      labelElement.classList.remove('drag-over');
+    });
+  });
+
+  labelElement.addEventListener('drop', (event) => {
+    const dt = event.dataTransfer;
+    if (!dt) return;
+    const files = dt.files;
+    if (files.length > 0) {
+      input.files = files;
+      const fileName = files[0].name;
+      labelElement.querySelector('strong').textContent = fileName;
+    }
+  });
+});
+
+function getFileName(id) {
+  const input = document.getElementById(id);
+  return input && input.files && input.files.length > 0 ? input.files[0].name : 'Not uploaded';
+}
+
+function showAnswerSheet(answerKey, questionPaper, studentPapers) {
+  answerKeyName.textContent = answerKey;
+  questionPaperName.textContent = questionPaper;
+  studentPapersName.textContent = studentPapers;
+  answerSheetDisplay.classList.remove('hidden');
+}
+
+function createEvaluatedRow(studentName, answerKey, questionPaper, studentPapers) {
+  evaluatedFilesBody.innerHTML = '';
+
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td>1</td>
+    <td>${studentName}</td>
+    <td>10</td>
+    <td>Mathematics</td>
+    <td class="marks">93 / 100</td>
+    <td><span class="status success">Evaluated</span></td>
+    <td><button class="view-button" type="button">View Answer Sheet</button></td>
+  `;
+
+  const viewButton = row.querySelector('.view-button');
+  if (viewButton) {
+    viewButton.addEventListener('click', () => {
+      showAnswerSheet(answerKey, questionPaper, studentPapers);
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  evaluatedFilesBody.appendChild(row);
+}
+
+if (evaluateButton) {
+  evaluateButton.addEventListener('click', () => {
+    const answerKey = getFileName('answerKeyInput');
+    const questionPaper = getFileName('questionPaperInput');
+    const studentPapers = getFileName('studentPapersInput');
+
+    if (answerKey === 'Not uploaded' || questionPaper === 'Not uploaded' || studentPapers === 'Not uploaded') {
+      window.alert('Please upload the answer key, question paper, and student papers before evaluating.');
+      return;
+    }
+
+    const studentName = studentPapers.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
+    createEvaluatedRow(studentName, answerKey, questionPaper, studentPapers);
+    showAnswerSheet(answerKey, questionPaper, studentPapers);
+  });
+}
+
+function formatDisplayName(name) {
+  const words = name.trim().split(/\s+/);
+  if (words.length > 1) {
+    return `${words[0]} ${words[words.length - 1]}`;
+  }
+  return words[0] || '';
+}
+
+function setProfileName(name) {
+  const displayName = formatDisplayName(name);
+  const accountName = document.getElementById('accountName');
+  const profileAvatar = document.getElementById('profileAvatar');
+  if (accountName) {
+    accountName.textContent = `Hello, ${displayName}`;
+  }
+  if (profileAvatar) {
+    const initials = displayName.split(' ').map((word) => word[0]).join('').slice(0, 2).toUpperCase();
+    profileAvatar.textContent = initials;
+  }
+}
+
+async function loadUserProfile() {
+  try {
+    const response = await fetch('/user', { credentials: 'same-origin' });
+    if (!response.ok) {
+      return;
+    }
+    const data = await response.json();
+    if (data.user && data.user.name) {
+      setProfileName(data.user.name);
+    }
+  } catch (error) {
+    console.error('Failed to load user profile', error);
+  }
+}
+
+const logoutButton = document.getElementById('logoutButton');
+if (logoutButton) {
+  logoutButton.addEventListener('click', () => {
+    window.location.href = '/logout';
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const splash = document.getElementById('splashScreen');
+  if (!splash) return;
+
+  // Show splash only once per browser session/tab
+  if (sessionStorage.getItem('splashShown')) {
+    splash.style.display = 'none';
+    return;
+  }
+
+  // display splash and mark shown
+  splash.style.display = 'block';
+  setTimeout(() => {
+    splash.classList.add('hidden');
+    splash.addEventListener('transitionend', () => {
+      splash.style.display = 'none';
+    }, { once: true });
+  }, 2000);
+  sessionStorage.setItem('splashShown', '1');
+});
+
+// Show any message passed via URL (e.g., after login). Auto-hide after 3 seconds.
+(() => {
+  const notice = document.getElementById('notice');
+  if (!notice) return;
+  const params = new URLSearchParams(window.location.search);
+  const msg = params.get('message');
+  const err = params.get('error');
+  if (err) {
+    notice.textContent = decodeURIComponent(err.replace(/\+/g, ' '));
+    notice.className = 'message error';
+    notice.classList.remove('hidden');
+    try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+    setTimeout(() => notice.classList.add('hidden'), 3000);
+  } else if (msg) {
+    notice.textContent = decodeURIComponent(msg.replace(/\+/g, ' '));
+    notice.className = 'message success';
+    notice.classList.remove('hidden');
+    try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+    setTimeout(() => notice.classList.add('hidden'), 3000);
+  }
+})();
+
+loadUserProfile();
+</script>
+</body>
+</html>
