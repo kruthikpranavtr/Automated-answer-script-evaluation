@@ -1,8 +1,12 @@
 fastapi
 uvicorn
+python-multipart
 pymupdf
-opencv-python
+opencv-python-headless
 numpy
 pillow
-paddleocr
-python-multipart
+pytesseract
+python-docx
+scikit-learn
+# Optional, handwriting OCR (OCR_ENGINE=trocr): torch transformers
+# Optional, meaning-based scoring: sentence-transformers

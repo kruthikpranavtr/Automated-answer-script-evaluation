@@ -1,4 +1,6 @@
 const path = require('path');
+const http = require('http');
+const crypto = require('crypto');
 const express = require('express');
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
@@ -9,18 +11,42 @@ const PORT = process.env.PORT || 3000;
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017';
 const DB_NAME = 'answer_script_db';
 const STAFF_COLLECTION = 'staff_users';
+const API_PORT = process.env.API_PORT || 8000;
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(session({
-  secret: 'replace_this_secret',
+  secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
   resave: false,
   saveUninitialized: false,
   cookie: { secure: false }
 }));
 
 const publicDir = path.join(__dirname);
-app.use('/static', express.static(publicDir));
+// Serve only the logo. Serving the whole folder would expose the source code.
+app.get('/static/logo.jpeg', (req, res) => res.sendFile(path.join(publicDir, 'logo.jpeg')));
+
+// Forward uploads to the Python API, for logged-in staff only.
+app.post('/api/evaluate', (req, res) => {
+  if (!req.session || !req.session.user) {
+    return res.status(401).json({ detail: 'Please log in again.' });
+  }
+  const forward = http.request({
+    host: '127.0.0.1',
+    port: API_PORT,
+    path: '/evaluate',
+    method: 'POST',
+    headers: {
+      'content-type': req.headers['content-type'],
+      'content-length': req.headers['content-length'],
+    },
+  }, (reply) => {
+    res.status(reply.statusCode).type(reply.headers['content-type'] || 'application/json');
+    reply.pipe(res);
+  });
+  forward.on('error', () => res.status(502).json({ detail: 'Evaluation service is not running (start app.py).' }));
+  req.pipe(forward);
+});
 
 async function createMongoClient() {
   const client = new MongoClient(MONGO_URI);

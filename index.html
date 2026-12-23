@@ -520,7 +520,7 @@ tbody td {
                 <span>or drag and drop</span>
               </div>
             </label>
-            <input id="answerKeyInput" type="file" accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" hidden />
+            <input id="answerKeyInput" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png" hidden />
             <p class="upload-hint">PDF / DOCX / JPG (Max 10MB)</p>
           </article>
 
@@ -536,7 +536,7 @@ tbody td {
                 <span>or drag and drop</span>
               </div>
             </label>
-            <input id="questionPaperInput" type="file" accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" hidden />
+            <input id="questionPaperInput" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png" hidden />
             <p class="upload-hint">PDF / DOCX / JPG (Max 10MB)</p>
           </article>
 
@@ -552,7 +552,7 @@ tbody td {
                 <span>or drag and drop</span>
               </div>
             </label>
-            <input id="studentPapersInput" type="file" accept="application/zip,application/pdf" hidden />
+            <input id="studentPapersInput" type="file" accept=".zip,.pdf,.docx,.jpg,.jpeg,.png" hidden />
             <p class="upload-hint">ZIP / PDF (Max 50MB)</p>
           </article>
         </div>
@@ -578,8 +578,6 @@ tbody td {
                 <tr>
                   <th>S.No.</th>
                   <th>Student Name</th>
-                  <th>Class</th>
-                  <th>Subject</th>
                   <th>Marks</th>
                   <th>Status</th>
                   <th>Evaluated Answer paper</th>
@@ -588,6 +586,7 @@ tbody td {
               <tbody id="evaluatedFilesBody"></tbody>
             </table>
           </div>
+          <p id="evaluationNote" role="status" style="margin:12px 0;"></p>
           <div id="answerSheetDisplay" class="answer-sheet hidden">
             <div class="answer-sheet-header">
               <h3>Answer Sheet</h3>
@@ -608,7 +607,7 @@ tbody td {
               </div>
             </div>
           </div>
-          <a href="#" class="view-all-link">View All Evaluated Files ›</a>
+          <div id="questionBreakdown" style="margin-top:16px; overflow-x:auto;"></div>
         </section>
       </section>
     </main>
@@ -683,45 +682,82 @@ function showAnswerSheet(answerKey, questionPaper, studentPapers) {
   answerSheetDisplay.classList.remove('hidden');
 }
 
-function createEvaluatedRow(studentName, answerKey, questionPaper, studentPapers) {
-  evaluatedFilesBody.innerHTML = '';
+const evaluationNote = document.getElementById('evaluationNote');
+const questionBreakdown = document.getElementById('questionBreakdown');
 
-  const row = document.createElement('tr');
-  row.innerHTML = `
-    <td>1</td>
-    <td>${studentName}</td>
-    <td>10</td>
-    <td>Mathematics</td>
-    <td class="marks">93 / 100</td>
-    <td><span class="status success">Evaluated</span></td>
-    <td><button class="view-button" type="button">View Answer Sheet</button></td>
-  `;
+// textContent only: student names and OCR text are untrusted.
+function addCell(row, text, tag = 'td') {
+  const cell = document.createElement(tag);
+  cell.textContent = text;
+  cell.style.whiteSpace = 'pre-wrap';
+  row.appendChild(cell);
+  return cell;
+}
 
-  const viewButton = row.querySelector('.view-button');
-  if (viewButton) {
-    viewButton.addEventListener('click', () => {
-      showAnswerSheet(answerKey, questionPaper, studentPapers);
-      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-  }
+function showBreakdown(result) {
+  questionBreakdown.textContent = '';
+  const table = document.createElement('table');
+  const head = document.createElement('tr');
+  ['Q', 'Marks', 'Match', 'Student answer (as read)', 'Answer key'].forEach((t) => addCell(head, t, 'th'));
+  table.appendChild(head);
+  result.questions.forEach((q) => {
+    const row = document.createElement('tr');
+    [q.question, `${q.awarded} / ${q.max}`, `${Math.round(q.similarity * 100)}%`,
+      q.answer || '(not found)', q.expected].forEach((t) => addCell(row, t));
+    table.appendChild(row);
+  });
+  questionBreakdown.appendChild(table);
+}
 
-  evaluatedFilesBody.appendChild(row);
+function showResults(results) {
+  evaluatedFilesBody.textContent = '';
+  results.forEach((result, index) => {
+    const row = document.createElement('tr');
+    addCell(row, index + 1);
+    addCell(row, result.student);
+    addCell(row, result.error ? '-' : `${result.total} / ${result.max}`).className = 'marks';
+    addCell(row, result.error ? `Failed: ${result.error}` : result.status);
+    const actions = addCell(row, '');
+    if (!result.error) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'view-button';
+      button.textContent = 'View Answer Sheet';
+      button.addEventListener('click', () => showBreakdown(result));
+      actions.appendChild(button);
+    }
+    evaluatedFilesBody.appendChild(row);
+  });
 }
 
 if (evaluateButton) {
-  evaluateButton.addEventListener('click', () => {
-    const answerKey = getFileName('answerKeyInput');
-    const questionPaper = getFileName('questionPaperInput');
-    const studentPapers = getFileName('studentPapersInput');
-
-    if (answerKey === 'Not uploaded' || questionPaper === 'Not uploaded' || studentPapers === 'Not uploaded') {
+  evaluateButton.addEventListener('click', async () => {
+    const files = fileInputs.map(({ id }) => document.getElementById(id).files[0]);
+    if (files.some((file) => !file)) {
       window.alert('Please upload the answer key, question paper, and student papers before evaluating.');
       return;
     }
+    const form = new FormData();
+    ['answer_key', 'question_paper', 'student_papers'].forEach((name, i) => form.append(name, files[i]));
 
-    const studentName = studentPapers.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
-    createEvaluatedRow(studentName, answerKey, questionPaper, studentPapers);
-    showAnswerSheet(answerKey, questionPaper, studentPapers);
+    evaluateButton.disabled = true;
+    evaluationNote.textContent = 'Evaluating... scanned pages can take a minute.';
+    evaluatedFilesBody.textContent = '';
+    questionBreakdown.textContent = '';
+    try {
+      const response = await fetch('/api/evaluate', { method: 'POST', body: form, credentials: 'same-origin' });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(typeof data.detail === 'string' ? data.detail : 'Evaluation failed.');
+      }
+      showResults(data.results);
+      showAnswerSheet(...files.map((file) => file.name));
+      evaluationNote.textContent = `${data.note} Marks are automatic suggestions; please verify them.`.trim();
+    } catch (error) {
+      evaluationNote.textContent = error.message;
+    } finally {
+      evaluateButton.disabled = false;
+    }
   });
 }
 

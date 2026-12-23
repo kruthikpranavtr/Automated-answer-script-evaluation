@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+.venv/
+cookies.txt
+uploads/
+processed/
+images/
+.env
