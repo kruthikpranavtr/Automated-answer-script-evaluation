@@ -2,6 +2,14 @@
 
 Staff log in, upload an answer key, a question paper and student answer papers (PDF, DOCX, image or ZIP), and get suggested marks per question. Always verify the marks before using them.
 
+**Try it in the browser:** https://kruthikpranavtr.github.io/Automated-answer-script-evaluation/ (nothing to install, the papers stay on your device).
+
+The browser version is in `web/`. It uses the same rules for splitting answers and giving marks. The version below has staff login and runs on your own computer.
+
+```bash
+cd web && npm ci && npm test && npm run build   # the page is in web/dist
+```
+
 ## Setup (Windows)
 You need Node.js, Python 3.10+, MongoDB running locally, and [Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki).
 

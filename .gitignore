@@ -6,3 +6,4 @@ uploads/
 processed/
 images/
 .env
+web/dist/

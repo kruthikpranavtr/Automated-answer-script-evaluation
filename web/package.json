@@ -1,0 +1,18 @@
+{
+  "name": "answer-script-evaluation-web",
+  "private": true,
+  "description": "Answer Script Evaluation in the browser, without a server",
+  "scripts": {
+    "test": "node --test tests/score.test.js",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/tam": "^1.0.0",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
+  }
+}
