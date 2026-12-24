@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer Script Evaluation</title>
+<meta name="description" content="Upload an answer key, a question paper and student answer papers, and get suggested marks for every question. The papers stay in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236025eb'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 17l5 5 11-12"/></svg></span>
+  <strong>Answer Script Evaluation</strong>
+  <a href="https://github.com/kruthikpranavtr/Automated-answer-script-evaluation">Code</a>
+</header>
+
+<main>
+  <h1>Marks for a whole class, question by question</h1>
+  <p class="lead">Add the answer key, the question paper and the students' papers. The page reads them, compares every answer with the key and suggests marks. You check them and change what you want.</p>
+
+  <form id="form">
+    <div class="slots">
+      <label class="slot" id="slot-key"><b>Answer key</b><span class="name">Choose a file</span><small>PDF, Word or photo, up to 10 MB</small><input type="file" name="key" accept=".pdf,.docx,.png,.jpg,.jpeg"></label>
+      <label class="slot" id="slot-paper"><b>Question paper</b><span class="name">Choose a file</span><small>With marks, such as (5 marks)</small><input type="file" name="paper" accept=".pdf,.docx,.png,.jpg,.jpeg"></label>
+      <label class="slot" id="slot-students"><b>Student papers</b><span class="name">Choose files</span><small>Several files, or one ZIP. One file for each student</small><input type="file" name="students" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.zip"></label>
+    </div>
+    <div class="actions">
+      <button class="main" id="evaluate">Evaluate</button>
+      <button type="button" id="sample">Try with sample papers</button>
+      <label class="language">Language of scanned papers
+        <select id="language"><option value="eng">English</option><option value="tam+eng">Tamil and English</option></select>
+      </label>
+    </div>
+    <p id="status" role="status"></p>
+  </form>
+
+  <section id="results" hidden>
+    <div class="head"><h2 tabindex="-1">Results</h2><button type="button" id="csv">Download as CSV</button></div>
+    <p id="note"></p>
+    <div class="split">
+      <ol id="students"></ol>
+      <div id="paper"></div>
+    </div>
+  </section>
+
+  <section class="help">
+    <h2>How to get good results</h2>
+    <ul>
+      <li>Number the answers <b>1.</b> <b>2.</b> <b>3.</b> in the key and in the student papers.</li>
+      <li>The marks compare words with the key, not meaning. A correct answer in other words can get too few marks, so read those answers yourself.</li>
+      <li>Typed papers and clear print are read well. Handwriting is often read wrong: correct the text in the box and the marks are worked out again.</li>
+      <li>The papers are not uploaded. They are read inside your browser and are gone when you close the page.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="vendor/jszip.min.js" defer></script>
+<script src="vendor/mammoth.browser.min.js" defer></script>
+<script src="vendor/tesseract.min.js" defer></script>
+<script src="score.js?v=1" defer></script>
+<script src="read.js?v=1" defer></script>
+<script src="app.js?v=1" defer></script>
+</body>
+</html>
